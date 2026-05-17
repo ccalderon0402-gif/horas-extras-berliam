@@ -485,8 +485,10 @@ function closeModal(id){document.getElementById(id).classList.remove('open');}
 // ===== API CALLS =====
 async function apiCall(data){
   try{
-    const r=await fetch(API,{method:'POST',body:JSON.stringify(data)});
-    return await r.json();
+    const params=new URLSearchParams({data:JSON.stringify(data)});
+    const r=await fetch(API+'?'+params.toString(),{method:'GET',redirect:'follow'});
+    const text=await r.text();
+    return JSON.parse(text);
   }catch(e){
     console.error('API error:',e);
     return{error:e.toString()};
