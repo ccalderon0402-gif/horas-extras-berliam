@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Horas Extras — Berliam</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--green:#5BA741;--green-dark:#3D7A2C;--green-light:#EBF5E6;--green-glow:rgba(91,167,65,0.15);--black:#111;--surface:#1A1A1A;--surface2:#242424;--surface3:#2E2E2E;--border:#333;--text:#F0F0F0;--muted:#999;--red:#E05555;--amber:#E0A020;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--black);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 39px,rgba(91,167,65,0.04) 39px,rgba(91,167,65,0.04) 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,rgba(91,167,65,0.04) 39px,rgba(91,167,65,0.04) 40px);pointer-events:none;z-index:0;}
+.screen{display:none;position:relative;z-index:1;}.screen.active{display:block;}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.login-box{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--green);padding:48px 40px;width:100%;max-width:420px;position:relative;}
+.login-box::after{content:'';position:absolute;top:-3px;left:0;width:60px;height:3px;background:var(--green);box-shadow:0 0 20px var(--green);}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:40px;}
+.brand-dot{width:36px;height:36px;background:var(--green);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-weight:500;font-size:18px;color:#fff;}
+.brand-name{font-size:20px;font-weight:800;letter-spacing:-0.5px;}
+.brand-sub{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+.login-title{font-size:28px;font-weight:800;margin-bottom:6px;}
+.login-sub{font-size:13px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:32px;}
+.field{margin-bottom:18px;}
+.field label{display:block;font-size:11px;font-family:'DM Mono',monospace;color:var(--green);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.field input,.field select,.field textarea{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:12px 16px;font-family:'DM Mono',monospace;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-glow);}
+.field textarea{resize:vertical;min-height:80px;}
+.field select option{background:var(--surface2);}
+.btn{width:100%;padding:14px;background:var(--green);border:none;color:#fff;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:.5px;transition:background .2s,box-shadow .2s,transform .1s;}
+.btn:hover{background:var(--green-dark);box-shadow:0 4px 20px rgba(91,167,65,.3);}
+.btn:active{transform:scale(.99);}
+.btn:disabled{background:var(--surface3);color:var(--muted);cursor:not-allowed;box-shadow:none;}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted);}
+.btn-outline:hover{border-color:var(--green);color:var(--green);background:transparent;box-shadow:none;}
+.btn-sm{width:auto;padding:8px 16px;font-size:12px;}
+.btn-red{background:var(--red);}.btn-red:hover{background:#c04040;}
+.btn-amber{background:var(--amber);color:#111;}.btn-amber:hover{background:#c08010;}
+.btn-gray{background:var(--surface3);color:var(--muted);border:1px solid var(--border);}.btn-gray:hover{background:var(--surface2);color:var(--text);box-shadow:none;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.topbar-left{display:flex;align-items:center;gap:12px;}
+.topbar-user{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);}
+.topbar-user span{color:var(--green);}
+.topbar-right{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.tag{display:inline-block;padding:3px 10px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:500;}
+.tag-green{background:var(--green-glow);color:var(--green);border:1px solid rgba(91,167,65,.3);}
+.tag-amber{background:rgba(224,160,32,.1);color:var(--amber);border:1px solid rgba(224,160,32,.3);}
+.content{padding:24px;max-width:1100px;margin:0 auto;}
+.page-title{font-size:28px;font-weight:800;margin-bottom:4px;}
+.page-sub{font-size:12px;font-family:'DM Mono',monospace;color:var(--muted);margin-bottom:24px;}
+.card{background:var(--surface);border:1px solid var(--border);padding:24px;margin-bottom:18px;}
+.card-title{font-size:11px;font-family:'DM Mono',monospace;color:var(--green);letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.card-title::before{content:'';display:inline-block;width:8px;height:8px;background:var(--green);}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px;}
+.stat{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--green);padding:16px 18px;}
+.stat-val{font-size:30px;font-weight:800;color:var(--green);line-height:1;}
+.stat-label{font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);margin-top:4px;letter-spacing:1px;text-transform:uppercase;}
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead{background:var(--surface2);}
+th{text-align:left;padding:9px 12px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);font-weight:500;}
+td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+.td-mono{font-family:'DM Mono',monospace;}
+.td-hrs{font-family:'DM Mono',monospace;color:var(--green);font-weight:500;}
+.td-del{cursor:pointer;color:var(--muted);font-size:18px;transition:color .2s;}
+.td-del:hover{color:var(--red);}
+.empty-row td{text-align:center;color:var(--muted);font-family:'DM Mono',monospace;font-size:12px;padding:28px;}
+.tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:22px;overflow-x:auto;}
+.tab{padding:10px 18px;font-size:12px;font-family:'DM Mono',monospace;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .2s,border-color .2s;white-space:nowrap;}
+.tab:hover{color:var(--text);}.tab.active{color:var(--green);border-bottom-color:var(--green);}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr;}}
+.alert{padding:10px 14px;font-family:'DM Mono',monospace;font-size:12px;margin-bottom:14px;display:none;}
+.alert.show{display:block;}
+.alert-green{background:var(--green-glow);border:1px solid rgba(91,167,65,.3);color:var(--green);}
+.alert-red{background:rgba(224,85,85,.1);border:1px solid rgba(224,85,85,.3);color:var(--red);}
+.error-msg{color:var(--red);font-family:'DM Mono',monospace;font-size:12px;margin-top:10px;display:none;}
+.error-msg.show{display:block;}
+.user-badge{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);padding:4px 10px;font-family:'DM Mono',monospace;font-size:11px;margin:3px;cursor:pointer;transition:border-color .2s,color .2s;}
+.user-badge:hover,.user-badge.active{border-color:var(--green);color:var(--green);}
+.user-badge .dot{width:6px;height:6px;background:var(--green);border-radius:50%;}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:center;justify-content:center;padding:16px;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--green);padding:28px;width:100%;max-width:500px;position:relative;max-height:90vh;overflow-y:auto;}
+.modal-title{font-size:18px;font-weight:800;margin-bottom:4px;}
+.modal-sub{font-size:12px;font-family:'DM Mono',monospace;color:var(--muted);margin-bottom:20px;}
+.modal-close{position:absolute;top:14px;right:18px;cursor:pointer;color:var(--muted);font-size:20px;}
+.modal-close:hover{color:var(--text);}
+#sig-canvas{border:1px solid var(--border);background:var(--surface2);cursor:crosshair;width:100%;height:140px;touch-action:none;display:block;}
+.sig-preview{width:100%;height:56px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin-top:8px;}
+.sig-preview img{max-height:50px;max-width:100%;}
+.firma-badge{display:inline-block;padding:3px 10px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;}
+.firma-ok{background:var(--green-glow);color:var(--green);border:1px solid rgba(91,167,65,.3);}
+.firma-pend{background:rgba(224,160,32,.1);color:var(--amber);border:1px solid rgba(224,160,32,.3);}
+.firma-none{background:rgba(153,153,153,.1);color:var(--muted);border:1px solid rgba(153,153,153,.2);}
+.doc-card{background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--amber);padding:18px 20px;margin-bottom:12px;}
+.doc-card.signed{border-left-color:var(--green);}
+.doc-card-title{font-weight:700;font-size:14px;margin-bottom:4px;}
+.doc-card-sub{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);}
+.doc-card-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.export-box{background:var(--surface2);border:1px solid var(--border);padding:14px;font-family:'DM Mono',monospace;font-size:11px;white-space:pre-wrap;color:var(--muted);max-height:260px;overflow-y:auto;margin-top:12px;line-height:1.9;}
+.loading{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;margin-right:8px;vertical-align:middle;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.sync-bar{background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--amber);padding:10px 16px;font-family:'DM Mono',monospace;font-size:11px;color:var(--amber);margin-bottom:16px;display:none;}
+.sync-bar.show{display:block;}
+/* PRIMER LOGIN */
+.first-login-overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:300;display:none;align-items:center;justify-content:center;padding:16px;}
+.first-login-overlay.open{display:flex;}
+.first-login-box{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--green);padding:36px 32px;width:100%;max-width:440px;}
+</style>
+</head>
+<body>
+
+<!-- PRIMER LOGIN MODAL -->
+<div class="first-login-overlay" id="first-login-overlay">
+  <div class="first-login-box">
+    <div class="brand" style="margin-bottom:24px;">
+      <div class="brand-dot">B</div>
+      <div><div class="brand-name">Berliam</div><div class="brand-sub">Primer acceso</div></div>
+    </div>
+    <div class="modal-title">Bienvenida al sistema</div>
+    <div class="modal-sub">// completa tu perfil para continuar</div>
+    <div class="alert alert-red" id="fl-err">⚠ El correo electrónico es obligatorio.</div>
+    <div class="field">
+      <label>Tu nombre completo</label>
+      <input type="text" id="fl-nombre" readonly style="opacity:.6;">
+    </div>
+    <div class="field">
+      <label>Correo electrónico personal</label>
+      <input type="email" id="fl-email" placeholder="tucorreo@gmail.com">
+    </div>
+    <div class="field">
+      <label>Nueva contraseña (opcional)</label>
+      <input type="password" id="fl-pass-nueva" placeholder="Dejar vacío para mantener la actual">
+    </div>
+    <button class="btn" onclick="guardarPrimerLogin()">Guardar y continuar</button>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="screen-login" class="screen active">
+  <div class="login-wrap">
+    <div class="login-box">
+      <div class="brand">
+        <div class="brand-dot">B</div>
+        <div><div class="brand-name">Berliam</div><div class="brand-sub">Recursos Humanos</div></div>
+      </div>
+      <div class="login-title">Horas Extras</div>
+      <div class="login-sub">// registro_horas_extraordinarias</div>
+      <div class="field"><label>RUT</label><input type="text" id="login-rut" placeholder="19.685.283-2" maxlength="13"></div>
+      <div class="field"><label>Contraseña</label><input type="password" id="login-pass" placeholder="••••••••"></div>
+      <div class="error-msg" id="login-err">RUT o contraseña incorrectos.</div>
+      <button class="btn" id="btn-login" onclick="doLogin()">Ingresar</button>
+    </div>
+  </div>
+</div>
+
+<!-- COLABORADOR -->
+<div id="screen-colab" class="screen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="brand-dot">B</div>
+      <div class="topbar-user">Horas Extras — <span id="colab-name-top"></span></div>
+    </div>
+    <div class="topbar-right">
+      <span class="tag tag-green">Colaborador</span>
+      <button class="btn btn-outline btn-sm" style="width:auto;padding:6px 12px;margin-top:0;" onclick="openModal('modal-firma')">Mi firma</button>
+      <button class="btn btn-outline btn-sm" style="width:auto;padding:6px 12px;margin-top:0;" onclick="openModal('modal-pass')">Mi clave</button>
+      <button class="btn btn-outline btn-sm" style="width:auto;padding:6px 12px;margin-top:0;" onclick="doLogout()">Salir</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="page-title" id="colab-greeting">Bienvenida</div>
+    <div class="page-sub">// registra tus horas extras aquí</div>
+    <div class="sync-bar" id="colab-sync">⟳ Sincronizando con Google Sheets...</div>
+    <div id="colab-docs-section" style="display:none;">
+      <div class="card">
+        <div class="card-title">Documentos pendientes de firma</div>
+        <div id="colab-docs-list"></div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-val" id="colab-total-hrs">0</div><div class="stat-label">Horas totales</div></div>
+      <div class="stat"><div class="stat-val" id="colab-total-reg">0</div><div class="stat-label">Registros</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Nuevo registro</div>
+      <div class="alert alert-green" id="colab-ok">✓ Registro guardado y notificación enviada.</div>
+      <div class="alert alert-red" id="colab-err">⚠ Error al guardar. Intenta nuevamente.</div>
+      <div class="form-grid">
+        <div class="field"><label>Fecha</label><input type="date" id="reg-fecha"></div>
+        <div class="field"><label>Horas realizadas</label><input type="number" id="reg-horas" placeholder="0" min="1" max="24"></div>
+        <div class="field"><label>Turno</label>
+          <select id="reg-turno"><option value="D">Día (D)</option><option value="N">Noche (N)</option></select>
+        </div>
+        <div class="field"><label>Motivo</label>
+          <select id="reg-motivo">
+            <option value="ACTIVIDAD INTERNA">Actividad Interna</option>
+            <option value="CONTINUIDAD OPERACIONAL">Continuidad Operacional</option>
+            <option value="CURSO">Curso</option>
+            <option value="EMERGENCIA">Emergencia</option>
+            <option value="ORDEN DE SERVICIO CLIENTE">Orden de Servicio Cliente</option>
+            <option value="REEMPLAZO">Reemplazo</option>
+            <option value="OTRO">Otro</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Descripción del trabajo realizado</label><textarea id="reg-desc" placeholder="Describe las tareas realizadas..."></textarea></div>
+      <button class="btn" style="max-width:200px;" id="btn-guardar-reg" onclick="guardarRegistro()">Guardar registro</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Mis registros</div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Fecha</th><th>Descripción</th><th>Motivo</th><th>Turno</th><th>Hrs</th><th></th></tr></thead>
+        <tbody id="colab-tbody"></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="screen-admin" class="screen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="brand-dot">B</div>
+      <div class="topbar-user">Admin — <span style="color:var(--amber)">Camila Calderón</span></div>
+    </div>
+    <div class="topbar-right">
+      <span class="tag tag-amber">Administradora</span>
+      <button class="btn btn-outline btn-sm" style="width:auto;padding:6px 12px;margin-top:0;" onclick="openModal('modal-firma')">Mi firma</button>
+      <button class="btn btn-outline btn-sm" style="width:auto;padding:6px 12px;margin-top:0;" onclick="openModal('modal-pass')">Mi clave</button>
+      <button class="btn btn-outline btn-sm" style="width:auto;padding:6px 12px;margin-top:0;" onclick="doLogout()">Salir</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="page-title">Panel de Administración</div>
+    <div class="page-sub">// gestión integral de horas extraordinarias</div>
+    <div class="sync-bar" id="admin-sync">⟳ Sincronizando con Google Sheets...</div>
+    <div class="tabs">
+      <div class="tab active" onclick="adminTab('mis-horas')">Mis horas</div>
+      <div class="tab" onclick="adminTab('registros')">Equipo</div>
+      <div class="tab" onclick="adminTab('documentos')">Documentos</div>
+      <div class="tab" onclick="adminTab('usuarios')">Usuarios</div>
+    </div>
+
+    <!-- MIS HORAS -->
+    <div id="tab-mis-horas">
+      <div class="stats">
+        <div class="stat"><div class="stat-val" id="admin-mis-hrs">0</div><div class="stat-label">Mis horas</div></div>
+        <div class="stat"><div class="stat-val" id="admin-mis-reg">0</div><div class="stat-label">Mis registros</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Nuevo registro</div>
+        <div class="alert alert-green" id="admin-ok-reg">✓ Registro guardado.</div>
+        <div class="alert alert-red" id="admin-err-reg">⚠ Error al guardar.</div>
+        <div class="form-grid">
+          <div class="field"><label>Fecha</label><input type="date" id="areg-fecha"></div>
+          <div class="field"><label>Horas realizadas</label><input type="number" id="areg-horas" placeholder="0" min="1" max="24"></div>
+          <div class="field"><label>Turno</label>
+            <select id="areg-turno"><option value="D">Día (D)</option><option value="N">Noche (N)</option></select>
+          </div>
+          <div class="field"><label>Motivo</label>
+            <select id="areg-motivo">
+              <option value="ACTIVIDAD INTERNA">Actividad Interna</option>
+              <option value="CONTINUIDAD OPERACIONAL">Continuidad Operacional</option>
+              <option value="CURSO">Curso</option>
+              <option value="EMERGENCIA">Emergencia</option>
+              <option value="ORDEN DE SERVICIO CLIENTE">Orden de Servicio Cliente</option>
+              <option value="REEMPLAZO">Reemplazo</option>
+              <option value="OTRO">Otro</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label>Descripción</label><textarea id="areg-desc" placeholder="Describe las tareas realizadas..."></textarea></div>
+        <button class="btn" style="max-width:200px;" id="btn-areg" onclick="guardarRegistroAdmin()">Guardar registro</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Mis registros</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Fecha</th><th>Descripción</th><th>Motivo</th><th>Turno</th><th>Hrs</th><th></th></tr></thead>
+          <tbody id="admin-mis-tbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- EQUIPO -->
+    <div id="tab-registros" style="display:none;">
+      <div class="stats" id="admin-stats-all"></div>
+      <div style="margin-bottom:14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:1px;flex-shrink:0;">FILTRAR:</span>
+        <div id="user-filter-btns"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Registros del equipo</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Colaborador</th><th>Fecha</th><th>Descripción</th><th>Motivo</th><th>Turno</th><th>Hrs</th><th></th></tr></thead>
+          <tbody id="admin-tbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCUMENTOS -->
+    <div id="tab-documentos" style="display:none;">
+      <div class="card">
+        <div class="card-title">Generar documento para firma</div>
+        <div class="alert alert-green" id="doc-ok">✓ Documento generado.</div>
+        <div class="alert alert-red" id="doc-err">⚠ Sin registros en ese período.</div>
+        <div class="form-grid">
+          <div class="field"><label>Colaborador</label><select id="doc-user"></select></div>
+          <div class="field"><label>Período</label>
+            <select id="doc-periodo" onchange="document.getElementById('doc-range').style.display=this.value==='custom'?'grid':'none'">
+              <option value="semana">Semana actual (Jue–Mié)</option>
+              <option value="mes">Mes actual</option>
+              <option value="custom">Rango personalizado</option>
+            </select>
+          </div>
+        </div>
+        <div id="doc-range" style="display:none;" class="form-grid">
+          <div class="field"><label>Desde</label><input type="date" id="doc-desde"></div>
+          <div class="field"><label>Hasta</label><input type="date" id="doc-hasta"></div>
+        </div>
+        <button class="btn" style="max-width:240px;" id="btn-gendoc" onclick="generarDoc()">Generar y enviar para firma</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Documentos generados</div>
+        <div id="admin-docs-list"><div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);padding:16px 0;">Sin documentos generados aún.</div></div>
+      </div>
+    </div>
+
+    <!-- USUARIOS -->
+    <div id="tab-usuarios" style="display:none;">
+      <div class="card">
+        <div class="card-title">Agregar colaborador</div>
+        <div class="alert alert-green" id="user-ok">✓ Colaborador creado.</div>
+        <div class="alert alert-red" id="user-err">⚠ El RUT ya existe.</div>
+        <div class="form-grid">
+          <div class="field"><label>Nombre completo</label><input type="text" id="new-nombre" placeholder="Nombre Apellido Apellido"></div>
+          <div class="field"><label>RUT</label><input type="text" id="new-rut" placeholder="12.345.678-9" maxlength="13"></div>
+          <div class="field"><label>Contraseña inicial</label><input type="password" id="new-pass" placeholder="••••••••"></div>
+          <div class="field"><label>Email (opcional)</label><input type="email" id="new-email" placeholder="correo@gmail.com"></div>
+        </div>
+        <button class="btn" style="max-width:200px;" onclick="crearUsuario()">Crear colaborador</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Colaboradores</div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Nombre</th><th>RUT</th><th>Email</th><th>Registros</th><th>Horas</th><th>Firma</th><th></th></tr></thead>
+          <tbody id="users-tbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CLAVE -->
+<div class="modal-bg" id="modal-pass" onclick="if(event.target===this)closeModal('modal-pass')">
+  <div class="modal">
+    <div class="modal-close" onclick="closeModal('modal-pass')">×</div>
+    <div class="modal-title">Cambiar contraseña</div>
+    <div class="modal-sub">// seguridad de cuenta</div>
+    <div class="alert alert-green" id="pass-ok">✓ Contraseña actualizada.</div>
+    <div class="alert alert-red" id="pass-err">⚠ Error.</div>
+    <div class="field"><label>Contraseña actual</label><input type="password" id="pass-actual"></div>
+    <div class="field"><label>Nueva contraseña</label><input type="password" id="pass-nueva"></div>
+    <div class="field"><label>Confirmar nueva contraseña</label><input type="password" id="pass-confirma"></div>
+    <button class="btn" onclick="cambiarClave()">Actualizar</button>
+  </div>
+</div>
+
+<!-- MODAL FIRMA -->
+<div class="modal-bg" id="modal-firma" onclick="if(event.target===this)closeModal('modal-firma')">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-close" onclick="closeModal('modal-firma')">×</div>
+    <div class="modal-title">Mi firma digital</div>
+    <div class="modal-sub">// dibuja tu firma con el mouse o dedo</div>
+    <div class="alert alert-green" id="firma-ok">✓ Firma guardada.</div>
+    <div id="firma-actual-wrap" style="display:none;margin-bottom:14px;">
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--green);letter-spacing:1px;margin-bottom:6px;">FIRMA ACTUAL</div>
+      <div class="sig-preview"><img id="firma-actual-img" src="" alt="firma"></div>
+    </div>
+    <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:1px;margin-bottom:8px;">DIBUJAR NUEVA FIRMA</div>
+    <canvas id="sig-canvas"></canvas>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button class="btn btn-gray btn-sm" onclick="clearCanvas()" style="width:auto;">Limpiar</button>
+      <button class="btn btn-sm" onclick="guardarFirma()" style="width:auto;">Guardar firma</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL VER DOC -->
+<div class="modal-bg" id="modal-ver-doc" onclick="if(event.target===this)closeModal('modal-ver-doc')">
+  <div class="modal" style="max-width:660px;">
+    <div class="modal-close" onclick="closeModal('modal-ver-doc')">×</div>
+    <div class="modal-title" id="vd-title">Documento</div>
+    <div class="modal-sub" id="vd-sub"></div>
+    <div class="alert alert-red" id="vd-err">⚠ Debes registrar tu firma primero — usa el botón "Mi firma".</div>
+    <div class="export-box" id="vd-content"></div>
+    <div style="margin-top:16px;">
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:8px;">FIRMA DEL COLABORADOR</div>
+      <div class="sig-preview" id="vd-firma-preview"><span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);">Sin firma registrada</span></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;">
+      <button class="btn" style="max-width:180px;" id="btn-firmar-doc" onclick="firmarDoc()">Firmar documento</button>
+      <button class="btn btn-gray btn-sm" onclick="closeModal('modal-ver-doc')" style="width:auto;padding:10px 18px;">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DOC FIRMADO -->
+<div class="modal-bg" id="modal-doc-firmado" onclick="if(event.target===this)closeModal('modal-doc-firmado')">
+  <div class="modal" style="max-width:660px;">
+    <div class="modal-close" onclick="closeModal('modal-doc-firmado')">×</div>
+    <div class="modal-title" id="df-title">Documento firmado</div>
+    <div class="modal-sub" id="df-sub"></div>
+    <div class="export-box" id="df-content"></div>
+    <div style="margin-top:16px;">
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:8px;">FIRMA DEL COLABORADOR</div>
+      <div class="sig-preview" id="df-firma-preview"></div>
+    </div>
+    <div style="margin-top:14px;">
+      <button class="btn btn-amber btn-sm" onclick="imprimirDoc()" style="width:auto;padding:10px 20px;">Imprimir / Descargar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbyIu8NOaAZAoH2olPj7eNFZHQ4yjZS9meat7RgfukDS42JUL5DSCVdz83ad6i956Jsj/exec';
+const ADMIN_RUT = '19.685.283-2';
+const ADMIN_NOMBRE = 'CAMILA CALDERON NAVEA';
+const ADMIN_EMAIL = 'ccalderon.0402@gmail.com';
+
+// Claves locales (fallback y firmas)
+const KEY_USERS = 'brl_users3';
+const KEY_REGS  = 'brl_regs3';
+const KEY_DOCS  = 'brl_docs3';
+
+const INITIAL_USERS = [
+  {rut:'19.351.852-4', nombre:'VIANY OLIVARES VALENCIA',              pass:'19351852',  email:'', primerLogin:true},
+  {rut:'20.300.497-4', nombre:'TATIANA MARGARITA COVARRUBIAS PIZARRO',pass:'20300497',  email:'', primerLogin:true},
+  {rut:'18.260.403-8', nombre:'JAN CHRISS PIZARRO ZARATE',            pass:'18260403',  email:'', primerLogin:true},
+  {rut:'17.161.090-7', nombre:'EDUARDO PHILIPPE FARIAS RUIZ',         pass:'17161090',  email:'', primerLogin:true},
+  {rut:'20.811.136-1', nombre:'ALEJANDRA MICAL ROJAS VARAS',          pass:'20811136',  email:'', primerLogin:true},
+];
+let adminPass    = localStorage.getItem('brl_admin_pass') || 'Camila.00';
+let adminEmail   = localStorage.getItem('brl_admin_email') || ADMIN_EMAIL;
+let adminFirstL  = localStorage.getItem('brl_admin_fl') !== 'done';
+
+if (!localStorage.getItem(KEY_USERS)) localStorage.setItem(KEY_USERS, JSON.stringify(INITIAL_USERS));
+
+function getUsers(){try{return JSON.parse(localStorage.getItem(KEY_USERS))||INITIAL_USERS;}catch{return INITIAL_USERS;}}
+function saveUsers(u){localStorage.setItem(KEY_USERS,JSON.stringify(u));}
+function getRegs(){try{return JSON.parse(localStorage.getItem(KEY_REGS))||[];}catch{return[];}}
+function saveRegs(r){localStorage.setItem(KEY_REGS,JSON.stringify(r));}
+function getDocs(){try{return JSON.parse(localStorage.getItem(KEY_DOCS))||[];}catch{return[];}}
+function saveDocs(d){localStorage.setItem(KEY_DOCS,JSON.stringify(d));}
+
+let currentUser = null, adminFilter = 'all', currentDocId = null;
+let sigDrawing = false, sigCtx = null;
+let allRegsCache = [], allUsersCache = [], allDocsCache = [];
+
+// ===== UTILS =====
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function fmtRUT(v){v=v.replace(/[^0-9kK]/g,'');if(v.length>1)v=v.slice(0,-1).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+'-'+v.slice(-1);return v.toUpperCase();}
+function fmtDate(d){if(!d)return'';const p=String(d).slice(0,10).split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:d;}
+function today(){return new Date().toISOString().slice(0,10);}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+id).classList.add('active');}
+function showAlert(id,ms=3500){const el=document.getElementById(id);el.classList.add('show');setTimeout(()=>el.classList.remove('show'),ms);}
+function getFirma(rut){return localStorage.getItem('brl_firma_'+rut);}
+function showSync(id){document.getElementById(id).classList.add('show');}
+function hideSync(id){document.getElementById(id).classList.remove('show');}
+
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+  if(id==='modal-firma'){
+    setTimeout(initCanvas,60);
+    const saved=getFirma(currentUser.rut);
+    if(saved){document.getElementById('firma-actual-wrap').style.display='block';document.getElementById('firma-actual-img').src=saved;}
+    else document.getElementById('firma-actual-wrap').style.display='none';
+    document.getElementById('firma-ok').classList.remove('show');
+  }
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+// ===== API CALLS =====
+async function apiCall(data){
+  try{
+    const r=await fetch(API,{method:'POST',body:JSON.stringify(data)});
+    return await r.json();
+  }catch(e){
+    console.error('API error:',e);
+    return{error:e.toString()};
+  }
+}
+
+// ===== LOGIN =====
+document.getElementById('login-rut').addEventListener('input',function(){this.value=fmtRUT(this.value);});
+document.getElementById('login-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('login-rut').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('login-pass').focus();});
+
+async function doLogin(){
+  const rut=document.getElementById('login-rut').value.trim();
+  const pass=document.getElementById('login-pass').value;
+  const err=document.getElementById('login-err');
+  err.classList.remove('show');
+  const btn=document.getElementById('btn-login');
+  btn.innerHTML='<span class="loading"></span>Verificando...';
+  btn.disabled=true;
+
+  // Admin — no necesita Sheets
+  if(rut===ADMIN_RUT&&pass===adminPass){
+    btn.innerHTML='Ingresar';btn.disabled=false;
+    currentUser={rut:ADMIN_RUT,nombre:ADMIN_NOMBRE,email:adminEmail,isAdmin:true};
+    if(adminFirstL){
+      document.getElementById('fl-nombre').value=ADMIN_NOMBRE;
+      document.getElementById('fl-email').value=adminEmail;
+      document.getElementById('first-login-overlay').classList.add('open');
+    } else {
+      showScreen('admin');
+      document.getElementById('areg-fecha').value=today();
+      await cargarTodo();
+    }
+    return;
+  }
+
+  // Colaborador — buscar SIEMPRE en Sheets
+  try{
+    const res=await apiCall({action:'obtenerUsuarios'});
+    if(res.usuarios && res.usuarios.length){
+      const mapped=res.usuarios.map(u=>({
+        rut:u.rut, nombre:u.nombre, pass:u.pass,
+        email:u.email||'', primerLogin:!u.email
+      }));
+      saveUsers(mapped);
+      const user=mapped.find(u=>u.rut===rut&&u.pass===pass);
+      btn.innerHTML='Ingresar';btn.disabled=false;
+      if(user){
+        currentUser={...user,isAdmin:false};
+        if(user.primerLogin){
+          document.getElementById('fl-nombre').value=user.nombre;
+          document.getElementById('fl-email').value=user.email||'';
+          document.getElementById('first-login-overlay').classList.add('open');
+        } else {
+          showScreen('colab');
+          await cargarColab();
+        }
+        return;
+      }
+    }
+  }catch(e){console.error('Error Sheets login:',e);}
+
+  btn.innerHTML='Ingresar';btn.disabled=false;
+  err.classList.add('show');
+  document.getElementById('login-pass').value='';
+}
+
+function doLogout(){
+  currentUser=null;adminFilter='all';
+  showScreen('login');
+  document.getElementById('login-rut').value='';
+  document.getElementById('login-pass').value='';
+}
+
+// ===== PRIMER LOGIN =====
+async function guardarPrimerLogin(){
+  const email=document.getElementById('fl-email').value.trim();
+  const passNueva=document.getElementById('fl-pass-nueva').value;
+  if(!email){showAlert('fl-err');return;}
+
+  if(currentUser.isAdmin){
+    adminEmail=email;
+    localStorage.setItem('brl_admin_email',email);
+    if(passNueva) {adminPass=passNueva;localStorage.setItem('brl_admin_pass',passNueva);}
+    localStorage.setItem('brl_admin_fl','done');
+    adminFirstL=false;
+    currentUser.email=email;
+    await apiCall({action:'guardarUsuario',rut:ADMIN_RUT,nombre:ADMIN_NOMBRE,pass:adminPass,email});
+  } else {
+    const users=getUsers();
+    const idx=users.findIndex(u=>u.rut===currentUser.rut);
+    if(idx>=0){
+      users[idx].email=email;
+      users[idx].primerLogin=false;
+      if(passNueva) users[idx].pass=passNueva;
+      saveUsers(users);
+      currentUser.email=email;
+      currentUser.primerLogin=false;
+      await apiCall({action:'guardarUsuario',rut:currentUser.rut,nombre:currentUser.nombre,pass:passNueva||currentUser.pass,email});
+    }
+  }
+
+  document.getElementById('first-login-overlay').classList.remove('open');
+  if(currentUser.isAdmin){
+    showScreen('admin');
+    document.getElementById('areg-fecha').value=today();
+    await cargarTodo();
+  } else {
+    showScreen('colab');
+    await cargarColab();
+  }
+}
+
+// ===== CARGAR DATOS =====
+async function cargarColab(){
+  showSync('colab-sync');
+  const res=await apiCall({action:'obtenerRegistros',rut:currentUser.rut});
+  if(res.registros){
+    allRegsCache=res.registros;
+    saveRegs(res.registros);
+  } else {
+    allRegsCache=getRegs().filter(r=>r.rut===currentUser.rut);
+  }
+  const resD=await apiCall({action:'obtenerDocumentos',rut:currentUser.rut});
+  if(resD.documentos) allDocsCache=resD.documentos;
+  else allDocsCache=getDocs().filter(d=>d.rut===currentUser.rut);
+  hideSync('colab-sync');
+  renderColab();
+}
+
+async function cargarTodo(){
+  showSync('admin-sync');
+  const [resR,resU,resD]=await Promise.all([
+    apiCall({action:'obtenerRegistros',rut:'all'}),
+    apiCall({action:'obtenerUsuarios'}),
+    apiCall({action:'obtenerDocumentos',rut:'all'}),
+  ]);
+  if(resR.registros){allRegsCache=resR.registros;saveRegs(resR.registros);}
+  else allRegsCache=getRegs();
+  if(resU.usuarios){
+    const mapped=resU.usuarios.map(u=>({rut:u.rut,nombre:u.nombre,pass:u.pass,email:u.email||'',primerLogin:!u.email}));
+    allUsersCache=mapped;saveUsers(mapped);
+  } else allUsersCache=getUsers();
+  if(resD.documentos){allDocsCache=resD.documentos;saveDocs(resD.documentos);}
+  else allDocsCache=getDocs();
+  hideSync('admin-sync');
+  renderAdminAll();
+}
+
+// ===== COLABORADOR =====
+function renderColab(){
+  const fn=currentUser.nombre.split(' ')[0];
+  document.getElementById('colab-greeting').textContent='Hola, '+fn.charAt(0)+fn.slice(1).toLowerCase();
+  document.getElementById('colab-name-top').textContent=currentUser.nombre.split(' ').slice(0,2).join(' ');
+  document.getElementById('reg-fecha').value=today();
+  const regs=allRegsCache.filter(r=>r.rut===currentUser.rut);
+  document.getElementById('colab-total-hrs').textContent=regs.reduce((a,r)=>a+Number(r.horas),0);
+  document.getElementById('colab-total-reg').textContent=regs.length;
+  const docs=allDocsCache.filter(d=>d.rut===currentUser.rut&&d.estado==='pendiente');
+  const sec=document.getElementById('colab-docs-section');
+  if(docs.length){
+    sec.style.display='block';
+    document.getElementById('colab-docs-list').innerHTML=docs.map(d=>`
+      <div class="doc-card">
+        <div class="doc-card-title">${d.titulo}</div>
+        <div class="doc-card-sub">Generado el ${fmtDate(d.fechaGen)} · ${d.nRegs} registros · ${d.totalHrs} horas</div>
+        <div class="doc-card-actions">
+          <button class="btn btn-sm" style="width:auto;" onclick="abrirDocParaFirmar('${d.id}')">Ver y firmar</button>
+        </div>
+      </div>`).join('');
+  } else sec.style.display='none';
+  const sorted=[...regs].sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+  document.getElementById('colab-tbody').innerHTML=sorted.length?sorted.map(r=>`
+    <tr>
+      <td class="td-mono">${fmtDate(r.fecha)}</td>
+      <td style="max-width:240px;font-size:12px;">${r.desc}</td>
+      <td class="td-mono" style="color:var(--muted);font-size:11px;">${r.motivo}</td>
+      <td class="td-mono">${r.turno}</td>
+      <td class="td-hrs">${r.horas}</td>
+      <td><span class="td-del" onclick="eliminarReg('${r.id}','colab')" title="Eliminar">×</span></td>
+    </tr>`).join(''):'<tr class="empty-row"><td colspan="6">Sin registros aún</td></tr>';
+}
+
+async function guardarRegistro(){
+  const fecha=document.getElementById('reg-fecha').value;
+  const horas=document.getElementById('reg-horas').value;
+  const desc=document.getElementById('reg-desc').value.trim();
+  if(!fecha||!horas||!desc)return;
+  const btn=document.getElementById('btn-guardar-reg');
+  btn.innerHTML='<span class="loading"></span>Guardando...';btn.disabled=true;
+  const reg={id:uid(),rut:currentUser.rut,nombre:currentUser.nombre,fecha,horas:Number(horas),turno:document.getElementById('reg-turno').value,motivo:document.getElementById('reg-motivo').value,desc};
+  const res=await apiCall({action:'guardarRegistro',...reg});
+  btn.innerHTML='Guardar registro';btn.disabled=false;
+  if(res.ok||!res.error){
+    allRegsCache.push(reg);
+    document.getElementById('reg-horas').value='';document.getElementById('reg-desc').value='';document.getElementById('reg-fecha').value=today();
+    showAlert('colab-ok');
+    // Notificación email via Apps Script
+    await apiCall({action:'enviarNotificacion',
+      emailAdmin:adminEmail,
+      emailColab:currentUser.email,
+      nombre:currentUser.nombre,
+      horas:reg.horas,
+      fecha:fmtDate(fecha),
+      desc:reg.desc,
+      motivo:reg.motivo
+    });
+    renderColab();
+  } else {
+    showAlert('colab-err');
+  }
+}
+
+async function eliminarReg(id,ctx){
+  if(!confirm('¿Eliminar este registro?'))return;
+  await apiCall({action:'eliminarRegistro',id});
+  allRegsCache=allRegsCache.filter(r=>r.id!==id);
+  ctx==='colab'?renderColab():renderAdminAll();
+}
+
+// ===== ADMIN =====
+function renderAdminAll(){
+  renderAdminMisHoras();renderAdminRegistros();renderAdminDocs();renderAdminUsuarios();
+}
+
+function adminTab(tab){
+  ['mis-horas','registros','documentos','usuarios'].forEach((t,i)=>{
+    document.getElementById('tab-'+t).style.display=t===tab?'':'none';
+    document.querySelectorAll('.tab')[i].classList.toggle('active',t===tab);
+  });
+  if(tab==='documentos')renderDocUserSelect();
+}
+
+function renderAdminMisHoras(){
+  const regs=allRegsCache.filter(r=>r.rut===ADMIN_RUT);
+  document.getElementById('admin-mis-hrs').textContent=regs.reduce((a,r)=>a+Number(r.horas),0);
+  document.getElementById('admin-mis-reg').textContent=regs.length;
+  const sorted=[...regs].sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+  document.getElementById('admin-mis-tbody').innerHTML=sorted.length?sorted.map(r=>`
+    <tr>
+      <td class="td-mono">${fmtDate(r.fecha)}</td>
+      <td style="max-width:240px;font-size:12px;">${r.desc}</td>
+      <td class="td-mono" style="color:var(--muted);font-size:11px;">${r.motivo}</td>
+      <td class="td-mono">${r.turno}</td>
+      <td class="td-hrs">${r.horas}</td>
+      <td><span class="td-del" onclick="eliminarReg('${r.id}','admin')" title="Eliminar">×</span></td>
+    </tr>`).join(''):'<tr class="empty-row"><td colspan="6">Sin registros aún</td></tr>';
+}
+
+async function guardarRegistroAdmin(){
+  const fecha=document.getElementById('areg-fecha').value;
+  const horas=document.getElementById('areg-horas').value;
+  const desc=document.getElementById('areg-desc').value.trim();
+  if(!fecha||!horas||!desc)return;
+  const btn=document.getElementById('btn-areg');
+  btn.innerHTML='<span class="loading"></span>Guardando...';btn.disabled=true;
+  const reg={id:uid(),rut:ADMIN_RUT,nombre:ADMIN_NOMBRE,fecha,horas:Number(horas),turno:document.getElementById('areg-turno').value,motivo:document.getElementById('areg-motivo').value,desc};
+  const res=await apiCall({action:'guardarRegistro',...reg});
+  btn.innerHTML='Guardar registro';btn.disabled=false;
+  if(res.ok||!res.error){
+    allRegsCache.push(reg);
+    document.getElementById('areg-horas').value='';document.getElementById('areg-desc').value='';document.getElementById('areg-fecha').value=today();
+    showAlert('admin-ok-reg');renderAdminMisHoras();
+  } else showAlert('admin-err-reg');
+}
+
+function renderAdminRegistros(){
+  const total=allRegsCache.reduce((a,r)=>a+Number(r.horas),0);
+  document.getElementById('admin-stats-all').innerHTML=`
+    <div class="stat"><div class="stat-val">${total}</div><div class="stat-label">Horas totales</div></div>
+    <div class="stat"><div class="stat-val">${allRegsCache.length}</div><div class="stat-label">Registros</div></div>
+    <div class="stat"><div class="stat-val">${allUsersCache.length}</div><div class="stat-label">Colaboradores</div></div>`;
+  const allU=[{rut:ADMIN_RUT,nombre:ADMIN_NOMBRE},...allUsersCache];
+  document.getElementById('user-filter-btns').innerHTML=
+    `<span class="user-badge ${adminFilter==='all'?'active':''}" onclick="setFilter('all')"><span class="dot"></span>Todos</span>`
+    +allU.map(u=>`<span class="user-badge ${adminFilter===u.rut?'active':''}" onclick="setFilter('${u.rut}')"><span class="dot"></span>${u.nombre.split(' ')[0]}</span>`).join('');
+  let regs=adminFilter==='all'?allRegsCache:allRegsCache.filter(r=>r.rut===adminFilter);
+  regs=[...regs].sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+  document.getElementById('admin-tbody').innerHTML=regs.length?regs.map(r=>`
+    <tr>
+      <td style="font-size:12px;white-space:nowrap;">${r.nombre.split(' ').slice(0,2).join(' ')}</td>
+      <td class="td-mono">${fmtDate(r.fecha)}</td>
+      <td style="max-width:200px;font-size:12px;">${r.desc}</td>
+      <td class="td-mono" style="color:var(--muted);font-size:11px;">${r.motivo}</td>
+      <td class="td-mono">${r.turno}</td>
+      <td class="td-hrs">${r.horas}</td>
+      <td><span class="td-del" onclick="eliminarReg('${r.id}','admin')" title="Eliminar">×</span></td>
+    </tr>`).join(''):'<tr class="empty-row"><td colspan="7">Sin registros</td></tr>';
+}
+
+function setFilter(rut){adminFilter=rut;renderAdminRegistros();}
+
+// ===== DOCUMENTOS =====
+function renderDocUserSelect(){
+  const all=[{rut:ADMIN_RUT,nombre:ADMIN_NOMBRE},...allUsersCache];
+  document.getElementById('doc-user').innerHTML=all.map(u=>`<option value="${u.rut}">${u.nombre.split(' ').slice(0,2).join(' ')}</option>`).join('');
+}
+
+function getDateRange(p){
+  const now=new Date();
+  if(p==='mes'){const y=now.getFullYear(),m=now.getMonth();return{desde:new Date(y,m,1).toISOString().slice(0,10),hasta:new Date(y,m+1,0).toISOString().slice(0,10)};}
+  if(p==='semana'){const d=now.getDay();const diff=d>=4?d-4:d+3;const thu=new Date(now);thu.setDate(now.getDate()-diff);const wed=new Date(thu);wed.setDate(thu.getDate()+6);return{desde:thu.toISOString().slice(0,10),hasta:wed.toISOString().slice(0,10)};}
+  return{desde:document.getElementById('doc-desde').value,hasta:document.getElementById('doc-hasta').value};
+}
+
+async function generarDoc(){
+  document.getElementById('doc-ok').classList.remove('show');document.getElementById('doc-err').classList.remove('show');
+  const rut=document.getElementById('doc-user').value;
+  const{desde,hasta}=getDateRange(document.getElementById('doc-periodo').value);
+  if(!desde||!hasta){showAlert('doc-err');return;}
+  const allU=[{rut:ADMIN_RUT,nombre:ADMIN_NOMBRE},...allUsersCache];
+  const user=allU.find(u=>u.rut===rut);
+  let regs=[...allRegsCache.filter(r=>r.rut===rut&&String(r.fecha).slice(0,10)>=desde&&String(r.fecha).slice(0,10)<=hasta)].sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)));
+  if(!regs.length){showAlert('doc-err');return;}
+  const totalHrs=regs.reduce((a,r)=>a+Number(r.horas),0);
+  const titulo=`${user.nombre.split(' ').slice(0,2).join(' ')} — ${fmtDate(desde)} al ${fmtDate(hasta)}`;
+  const contenido=buildDocText(user,regs,desde,hasta,totalHrs);
+  const btn=document.getElementById('btn-gendoc');
+  btn.innerHTML='<span class="loading"></span>Generando...';btn.disabled=true;
+  const doc={id:uid(),rut,nombre:user.nombre,titulo,contenido,fechaGen:today(),desde,hasta,nRegs:regs.length,totalHrs,estado:'pendiente',firma:null,fechaFirma:null};
+  await apiCall({action:'guardarDocumento',...doc});
+  allDocsCache.push(doc);
+  btn.innerHTML='Generar y enviar para firma';btn.disabled=false;
+  showAlert('doc-ok');renderAdminDocs();
+}
+
+function buildDocText(user,regs,desde,hasta,totalHrs){
+  const L=[];
+  L.push('REGISTRO HORAS EXTRAORDINARIAS DE TRABAJO');L.push('VELTIS — OPERACIONES BERLIAM');L.push('VELTV-F-SGI-RM-0001');L.push('═'.repeat(56));
+  L.push(`Colaborador  : ${user.nombre}`);L.push(`Período      : ${fmtDate(desde)} al ${fmtDate(hasta)}`);L.push(`N° OT        : N/A`);L.push(`Costo cliente: NO`);L.push('─'.repeat(56));L.push('');
+  regs.forEach((r,i)=>{L.push(`${String(i+1).padStart(2,'0')}. Fecha: ${fmtDate(r.fecha)}   Turno: ${r.turno}   Horas: ${r.horas}`);L.push(`    Motivo : ${r.motivo}`);L.push(`    Trabajo: ${r.desc}`);L.push('');});
+  L.push('─'.repeat(56));L.push(`TOTAL HORAS EXTRAS : ${totalHrs}`);L.push(`TOTAL REGISTROS    : ${regs.length}`);L.push('═'.repeat(56));
+  return L.join('\n');
+}
+
+function renderAdminDocs(){
+  const docs=[...allDocsCache].sort((a,b)=>String(b.fechaGen).localeCompare(String(a.fechaGen)));
+  const list=document.getElementById('admin-docs-list');
+  if(!docs.length){list.innerHTML='<div style="font-family:\'DM Mono\',monospace;font-size:12px;color:var(--muted);padding:16px 0;">Sin documentos generados aún.</div>';return;}
+  list.innerHTML=docs.map(d=>`
+    <div class="doc-card ${d.estado==='firmado'?'signed':''}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div>
+          <div class="doc-card-title">${d.titulo}</div>
+          <div class="doc-card-sub">Generado ${fmtDate(d.fechaGen)} · ${d.nRegs} reg. · ${d.totalHrs} hrs${d.estado==='firmado'?' · Firmado '+fmtDate(d.fechaFirma):''}</div>
+        </div>
+        <span class="firma-badge ${d.estado==='firmado'?'firma-ok':'firma-pend'}">${d.estado==='firmado'?'✓ Firmado':'⏳ Pendiente'}</span>
+      </div>
+      <div class="doc-card-actions">
+        ${d.estado==='firmado'?`<button class="btn btn-sm" style="width:auto;" onclick="verDocFirmado('${d.id}')">Ver firmado</button>`:''}
+        <button class="btn btn-gray btn-sm" style="width:auto;" onclick="eliminarDoc('${d.id}')">Eliminar</button>
+      </div>
+    </div>`).join('');
+}
+
+async function eliminarDoc(id){
+  if(!confirm('¿Eliminar?'))return;
+  allDocsCache=allDocsCache.filter(d=>d.id!==id);
+  renderAdminDocs();
+}
+
+// ===== FIRMA DOC =====
+function abrirDocParaFirmar(docId){
+  const doc=allDocsCache.find(d=>d.id===docId);if(!doc)return;
+  currentDocId=docId;
+  document.getElementById('vd-title').textContent='Documento para firma';
+  document.getElementById('vd-sub').textContent=doc.titulo;
+  document.getElementById('vd-content').textContent=doc.contenido;
+  document.getElementById('vd-err').classList.remove('show');
+  const firma=getFirma(currentUser.rut);
+  document.getElementById('vd-firma-preview').innerHTML=firma?`<img src="${firma}" style="max-height:50px;max-width:100%;">`:'<span style="font-family:\'DM Mono\',monospace;font-size:11px;color:var(--muted);">Sin firma — usa "Mi firma" en la barra superior</span>';
+  openModal('modal-ver-doc');
+}
+
+async function firmarDoc(){
+  const firma=getFirma(currentUser.rut);
+  if(!firma){showAlert('vd-err',4000);return;}
+  const btn=document.getElementById('btn-firmar-doc');
+  btn.innerHTML='<span class="loading"></span>Firmando...';btn.disabled=true;
+  const fechaFirma=today();
+  await apiCall({action:'actualizarDocumento',id:currentDocId,estado:'firmado',firma,fechaFirma});
+  const idx=allDocsCache.findIndex(d=>d.id===currentDocId);
+  if(idx>=0){allDocsCache[idx].estado='firmado';allDocsCache[idx].firma=firma;allDocsCache[idx].fechaFirma=fechaFirma;}
+  btn.innerHTML='Firmar documento';btn.disabled=false;
+  closeModal('modal-ver-doc');
+  renderColab();
+}
+
+function verDocFirmado(docId){
+  const doc=allDocsCache.find(d=>d.id===docId);if(!doc)return;
+  document.getElementById('df-title').textContent='Documento firmado';
+  document.getElementById('df-sub').textContent=`${doc.titulo} · Firmado el ${fmtDate(doc.fechaFirma)}`;
+  document.getElementById('df-content').textContent=doc.contenido;
+  document.getElementById('df-firma-preview').innerHTML=doc.firma?`<img src="${doc.firma}" style="max-height:50px;max-width:100%;">`:'-';
+  openModal('modal-doc-firmado');
+}
+
+function imprimirDoc(){
+  const title=document.getElementById('df-title').textContent;
+  const content=document.getElementById('df-content').textContent;
+  const firma=document.getElementById('df-firma-preview').innerHTML;
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>${title}</title><style>body{font-family:monospace;font-size:13px;padding:40px;white-space:pre-wrap;line-height:1.8;}h3{font-family:sans-serif;margin:16px 0 8px;}img{max-height:60px;display:block;}</style></head><body><pre>${content}</pre><h3>Firma del colaborador:</h3>${firma}</body></html>`);
+  w.document.close();w.print();
+}
+
+// ===== USUARIOS =====
+document.getElementById('new-rut').addEventListener('input',function(){this.value=fmtRUT(this.value);});
+
+async function crearUsuario(){
+  const nombre=document.getElementById('new-nombre').value.trim().toUpperCase();
+  const rut=document.getElementById('new-rut').value.trim();
+  const pass=document.getElementById('new-pass').value;
+  const email=document.getElementById('new-email').value.trim();
+  document.getElementById('user-ok').classList.remove('show');document.getElementById('user-err').classList.remove('show');
+  if(!nombre||!rut||!pass)return;
+  if(allUsersCache.find(u=>u.rut===rut)||rut===ADMIN_RUT){showAlert('user-err');return;}
+  const newUser={rut,nombre,pass,email,primerLogin:!email};
+  await apiCall({action:'guardarUsuario',...newUser});
+  allUsersCache.push(newUser);
+  ['new-nombre','new-rut','new-pass','new-email'].forEach(id=>document.getElementById(id).value='');
+  showAlert('user-ok');renderAdminUsuarios();
+}
+
+function renderAdminUsuarios(){
+  document.getElementById('users-tbody').innerHTML=allUsersCache.length?allUsersCache.map(u=>{
+    const uregs=allRegsCache.filter(r=>r.rut===u.rut);
+    const uhrs=uregs.reduce((a,r)=>a+Number(r.horas),0);
+    const firma=getFirma(u.rut);
+    return`<tr>
+      <td style="font-size:12px;">${u.nombre.split(' ').slice(0,3).join(' ')}</td>
+      <td class="td-mono" style="font-size:11px;">${u.rut}</td>
+      <td class="td-mono" style="font-size:11px;color:var(--muted);">${u.email||'—'}</td>
+      <td class="td-mono">${uregs.length}</td>
+      <td class="td-hrs">${uhrs}</td>
+      <td><span class="firma-badge ${firma?'firma-ok':'firma-none'}">${firma?'✓':'Sin firma'}</span></td>
+      <td><span class="td-del" onclick="eliminarUsuario('${u.rut}')" title="Eliminar">×</span></td>
+    </tr>`;
+  }).join(''):'<tr class="empty-row"><td colspan="7">Sin colaboradores</td></tr>';
+}
+
+async function eliminarUsuario(rut){
+  if(!confirm('¿Eliminar colaborador y todos sus datos?'))return;
+  allUsersCache=allUsersCache.filter(u=>u.rut!==rut);
+  allRegsCache=allRegsCache.filter(r=>r.rut!==rut);
+  allDocsCache=allDocsCache.filter(d=>d.rut!==rut);
+  renderAdminAll();
+}
+
+// ===== CLAVE =====
+async function cambiarClave(){
+  const actual=document.getElementById('pass-actual').value;
+  const nueva=document.getElementById('pass-nueva').value;
+  const confirma=document.getElementById('pass-confirma').value;
+  document.getElementById('pass-ok').classList.remove('show');document.getElementById('pass-err').classList.remove('show');
+  const errEl=document.getElementById('pass-err');
+  if(!nueva||nueva!==confirma){errEl.textContent='⚠ Las contraseñas no coinciden.';showAlert('pass-err');return;}
+  if(currentUser.isAdmin){
+    if(actual!==adminPass){errEl.textContent='⚠ Contraseña actual incorrecta.';showAlert('pass-err');return;}
+    adminPass=nueva;localStorage.setItem('brl_admin_pass',nueva);
+    await apiCall({action:'guardarUsuario',rut:ADMIN_RUT,nombre:ADMIN_NOMBRE,pass:nueva,email:adminEmail});
+  } else {
+    const users=getUsers();
+    const idx=users.findIndex(u=>u.rut===currentUser.rut);
+    if(idx<0||users[idx].pass!==actual){errEl.textContent='⚠ Contraseña actual incorrecta.';showAlert('pass-err');return;}
+    users[idx].pass=nueva;saveUsers(users);
+    await apiCall({action:'guardarUsuario',rut:currentUser.rut,nombre:currentUser.nombre,pass:nueva,email:currentUser.email||''});
+  }
+  ['pass-actual','pass-nueva','pass-confirma'].forEach(id=>document.getElementById(id).value='');
+  showAlert('pass-ok');
+}
+
+// ===== CANVAS FIRMA =====
+function initCanvas(){
+  const c=document.getElementById('sig-canvas');
+  c.width=c.offsetWidth||460;c.height=140;
+  sigCtx=c.getContext('2d');
+  sigCtx.strokeStyle='#F0F0F0';sigCtx.lineWidth=2.5;sigCtx.lineCap='round';sigCtx.lineJoin='round';
+  const pos=(e,t)=>{const r=c.getBoundingClientRect();const s=t||e;return{x:s.clientX-r.left,y:s.clientY-r.top};};
+  c.onmousedown=e=>{sigDrawing=true;sigCtx.beginPath();const p=pos(e);sigCtx.moveTo(p.x,p.y);};
+  c.onmousemove=e=>{if(!sigDrawing)return;const p=pos(e);sigCtx.lineTo(p.x,p.y);sigCtx.stroke();};
+  c.onmouseup=c.onmouseleave=()=>sigDrawing=false;
+  c.ontouchstart=e=>{e.preventDefault();sigDrawing=true;sigCtx.beginPath();const p=pos(null,e.touches[0]);sigCtx.moveTo(p.x,p.y);};
+  c.ontouchmove=e=>{e.preventDefault();if(!sigDrawing)return;const p=pos(null,e.touches[0]);sigCtx.lineTo(p.x,p.y);sigCtx.stroke();};
+  c.ontouchend=()=>sigDrawing=false;
+}
+function clearCanvas(){if(sigCtx)sigCtx.clearRect(0,0,document.getElementById('sig-canvas').width,140);}
+function guardarFirma(){
+  const c=document.getElementById('sig-canvas');
+  localStorage.setItem('brl_firma_'+currentUser.rut,c.toDataURL('image/png'));
+  document.getElementById('firma-actual-img').src=c.toDataURL('image/png');
+  document.getElementById('firma-actual-wrap').style.display='block';
+  clearCanvas();showAlert('firma-ok');
+  if(currentUser.isAdmin)renderAdminUsuarios();
+}
+
+document.getElementById('reg-fecha').value=today();
+</script>
+</body>
+</html>
